@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configurer
-        run: cmake -S MaxChoir -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S MaxChoir-V2/MaxChoir -B build -DCMAKE_BUILD_TYPE=Release
       - name: Compiler
         run: cmake --build build --config Release --parallel 4
       - name: Rassembler les plugins

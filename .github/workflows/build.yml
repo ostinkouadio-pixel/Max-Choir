@@ -16,12 +16,16 @@ jobs:
         run: cmake -S MaxChoir -B build -DCMAKE_BUILD_TYPE=Release
       - name: Compiler
         run: cmake --build build --config Release --parallel 4
-      - name: Preparer le Mac
-        if: runner.os == 'macOS'
+      - name: Rassembler les plugins
+        shell: bash
         run: |
-          P="build/MaxChoir_artefacts/Release/VST3/Max Choir.vst3"
-          codesign --force --deep -s - "$P"
-          ditto -c -k --keepParent "$P" MaxChoir-Mac.zip
+          mkdir dist
+          cp -R build/*_artefacts/Release/VST3/*.vst3 dist/
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp -R build/*_artefacts/Release/AU/*.component dist/
+            for p in dist/*; do codesign --force --deep -s - "$p"; done
+            ditto -c -k dist MaxChoir-Mac.zip
+          fi
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'
         with:
@@ -31,4 +35,4 @@ jobs:
         if: runner.os == 'Windows'
         with:
           name: MaxChoir-Windows
-          path: build/MaxChoir_artefacts/Release/VST3/
+          path: dist/

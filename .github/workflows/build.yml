@@ -1,0 +1,34 @@
+name: Compiler Max Choir
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest, name: Mac }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurer
+        run: cmake -S MaxChoir -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Compiler
+        run: cmake --build build --config Release --parallel 4
+      - name: Preparer le Mac
+        if: runner.os == 'macOS'
+        run: |
+          P="build/MaxChoir_artefacts/Release/VST3/Max Choir.vst3"
+          codesign --force --deep -s - "$P"
+          ditto -c -k --keepParent "$P" MaxChoir-Mac.zip
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: MaxChoir-Mac
+          path: MaxChoir-Mac.zip
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: MaxChoir-Windows
+          path: build/MaxChoir_artefacts/Release/VST3/
